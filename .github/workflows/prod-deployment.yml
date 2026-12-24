@@ -10,18 +10,10 @@ permissions:
   packages: write
   pull-requests: write
 
-env:
-  # Homelab runners pull Docker Hub images through zot and npm packages through Verdaccio.
-  BUILDKIT_MIRROR_CONFIG: |
-    [registry."docker.io"]
-      mirrors = ["zot.zot.svc.cluster.local:5000"]
-    [registry."zot.zot.svc.cluster.local:5000"]
-      http = true
-  HOMELAB_NPM_REGISTRY: http://verdaccio.verdaccio.svc.cluster.local:4873/
 jobs:
   release-prod:
     name: Prod Deployment Semantic Versioning
-    runs-on: portfolio-runner
+    runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.semantic.outputs.version }}
       released: ${{ steps.semantic.outputs.released }}
@@ -39,14 +31,14 @@ jobs:
 
       - name: Run semantic-release
         id: semantic
-        run: npx semantic-release
+        run: npx --yes -p semantic-release@26.0.3 -p @semantic-release/exec@8.0.1 semantic-release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   build-and-publish-prod:
     name: Build and Publish Prod Image
     needs: release-prod
-    runs-on: portfolio-runner
+    runs-on: ubuntu-latest
     if: needs.release-prod.outputs.released == 'true'
     environment: Production
 
@@ -59,9 +51,6 @@ jobs:
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4.0.0
-        with:
-          driver-opts: network=host
-          buildkitd-config-inline: ${{ runner.environment == 'self-hosted' && env.BUILDKIT_MIRROR_CONFIG || '' }}
 
       - name: Log in to GHCR
         uses: docker/login-action@v4.1.0
@@ -84,8 +73,6 @@ jobs:
             org.opencontainers.image.source=https://github.com/harish2k01/Portfolio
             org.opencontainers.image.description=Portfolio
             org.opencontainers.image.licenses=MIT
-          build-args: |
-            NPM_CONFIG_REGISTRY=${{ runner.environment == 'self-hosted' && env.HOMELAB_NPM_REGISTRY || 'https://registry.npmjs.org/' }}
 
   update-homelab-ops-prod:
     name: Update homelab-ops Prod Version
@@ -97,7 +84,7 @@ jobs:
     with:
       app_name: portfolio-prod
       image_tag: ${{ needs.release-prod.outputs.version }}
-      runner: portfolio-runner
+      runner: ubuntu-latest
     secrets:
       GH_APP_ID: ${{ secrets.GH_APP_ID }}
       GH_APP_PRIVATE_KEY: ${{ secrets.GH_APP_PRIVATE_KEY }}
