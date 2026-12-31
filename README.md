@@ -1,6 +1,6 @@
 # 🚀 Portfolio Platform
 
-This is the legacy portfolio, retained at **https://v1.harish2k01.xyz**. The current portfolio lives in [portfolio-next](https://github.com/harish2k01/portfolio-next) at **https://harish2k01.xyz**.
+This is the legacy portfolio, retained at **https://v1.harish2k01.xyz**. The current portfolio lives in [portfolio-v3](https://github.com/harish2k01/portfolio-v3) at **https://harish2k01.xyz**, and the one between them in [portfolio-next](https://github.com/harish2k01/portfolio-next) at **https://v2.harish2k01.xyz**.
 
 The production workflow continues to publish `ghcr.io/harish2k01/portfolio` and update `charts/portfolio-prod` in `homelab-ops`. Resource names stay unchanged. See the [cutover guide](https://github.com/harish2k01/portfolio-next/blob/main/DEPLOYMENT.md) for DNS/tunnel routing and TLS setup.
 
